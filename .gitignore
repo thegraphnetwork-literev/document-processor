@@ -2,3 +2,4 @@ data/train/*
 data/raw/*
 data/processed/*
 data/external/*
+distilbert_out/

@@ -1,6 +1,5 @@
 from pathlib import Path
 import json
-import pandas as pd
 
 
 def build_jsonl(documents, output_path="training.jsonl"):
@@ -23,7 +22,10 @@ print("JSONL file created successfully.")
 
 SECTIONS = ["Metadata", "Majeure", "Mineure-Faits", "Mineure-Subsommation", "Conclusion"]
 def main():
-    DEST_TRAIN_FILE = Path("./data/train") / "annotated_decisions.jsonl"
+    DEST_TRAIN_DIR = Path("./data/train") 
+    DEST_TRAIN_DIR.mkdir(parents=True, exist_ok=True)
+
+    DEST_TRAIN_FILE = DEST_TRAIN_DIR / "annotated_decisions.jsonl"
     RAW_TRAIN_DIR = Path("./data/external")
     documents_paths = list(RAW_TRAIN_DIR.glob("*_structured.json"))
 
@@ -35,7 +37,7 @@ def main():
             data = json.load(f)
             for section, sentences in data["structured_sentences"].items():
                 if section in SECTIONS:
-                    row = {"document_id": idx, "text": " ".join(sentences), "label": section}
+                    row = {"document_id": idx, "text": " ".join(sentences), "labels": section}
                     rows.append(row)
     
     
