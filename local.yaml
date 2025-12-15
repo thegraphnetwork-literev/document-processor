@@ -15,4 +15,5 @@ dependencies:
       - accelerate             # Great for multi-GPU and fast inference/training
       - jupyterlab             # Optional, nice for local dev
 
-# pip install -U "transformers>=4.38.2" "peft>=0.7.0" # To run locally and uninstallin peft
+# pip install -U "transformers>=4.38.2" "peft>=0.7.0" # To run locally and uninstall peft
+# pip install peft transformers torch
