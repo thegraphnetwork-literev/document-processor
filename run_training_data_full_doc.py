@@ -5,9 +5,16 @@ from peft import LoraConfig, get_peft_model
 MODEL = "mistralai/Mistral-7B-Instruct-v0.2"
 
 tokenizer = AutoTokenizer.from_pretrained(MODEL)
+if tokenizer.pad_token is None:
+    tokenizer.pad_token = tokenizer.eos_token # Ensure proper padding
 
 def tokenize(example):
-    text = example["messages"][0]["content"] + "\n\n" + example["messages"][1]["content"]
+    # Check your structure: adjust if more/less messages
+    try:
+        text = example["messages"][0]["content"] + "\n\n" + example["messages"][1]["content"]
+    except Exception as e:
+        print(f"Error with example: {example}\n{e}")
+        text = example.get("text", "")
     tokens = tokenizer(
         text,
         truncation=True,
@@ -17,24 +24,22 @@ def tokenize(example):
     tokens["labels"] = tokens["input_ids"].copy()
     return tokens
 
-    
 def main():
 
     dataset = load_dataset("json", data_files="annotated_full_doc_decisions.jsonl")["train"]
     dataset = dataset.map(tokenize, remove_columns=dataset.column_names)
+
     model = AutoModelForCausalLM.from_pretrained(
         MODEL,
         load_in_8bit=True,
         device_map="auto"
     )
-
     lora = LoraConfig(
         r=16,
         lora_alpha=32,
         lora_dropout=0.05,
         task_type="CAUSAL_LM"
     )
-
     model = get_peft_model(model, lora)
 
     args = TrainingArguments(
