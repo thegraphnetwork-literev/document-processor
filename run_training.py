@@ -20,7 +20,7 @@ id2label = {i: l for i, l in enumerate(LABELS)}
 
 def preprocess(example, tokenizer, max_length):
     text = example["text"]
-    label = example["labels"]
+    label = example["label"]
 
     tok = tokenizer(
         text,
