@@ -23,10 +23,10 @@ def main():
                     for sentence in sentences:
                         if len(sentence) < 20:
                             continue
-                        row = {"document_id": idx, "text": sentence, "label": section}
+                        row = {"text": sentence, "label": section}
                         rows.append(row)
     
-    
+    print(len(rows))
     with open(DEST_TRAIN_FILE, "w", encoding="utf-8") as out:
         for row in rows:
             out.write(json.dumps(row, ensure_ascii=False) + "\n")

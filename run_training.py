@@ -7,6 +7,7 @@ from transformers import (
     Trainer,
 )
 import torch
+from collections import Counter
 
 try:
     from peft import LoraConfig, get_peft_model
@@ -18,17 +19,20 @@ LABELS = ["Metadata", "Majeure", "Mineure-Faits", "Mineure-Subsommation", "Concl
 label2id = {l: i for i, l in enumerate(LABELS)}
 id2label = {i: l for i, l in enumerate(LABELS)}
 
+
 def preprocess(example, tokenizer, max_length):
     text = example["text"]
     label = example["label"]
-
+    # Check label exists
+    if label not in label2id:
+        raise ValueError(f"Unknown label: {label}")
     tok = tokenizer(
         text,
         truncation=True,
         padding="max_length",
         max_length=max_length
     )
-    tok["labels"] = label2id[label]
+    tok["labels"] = label2id[label]  # ensure int, not list/str
     return tok
 
 def main(args):
@@ -60,6 +64,13 @@ def main(args):
 
     print("Loading tokenizer...")
     tokenizer = AutoTokenizer.from_pretrained(args.model_name, trust_remote_code=True)
+    
+    if tokenizer.pad_token is None:
+        if tokenizer.eos_token:
+            tokenizer.pad_token = tokenizer.eos_token
+        else:
+            tokenizer.add_special_tokens({'pad_token': '[PAD]'})
+            model.resize_token_embeddings(len(tokenizer))
 
     print("Loading dataset...")
     dataset = load_dataset("json", data_files={"train": args.train_file})
@@ -69,6 +80,12 @@ def main(args):
         lambda ex: preprocess(ex, tokenizer, max_len),
         batched=False
     )
+    print(Counter([ex["labels"] for ex in dataset["train"]]))
+    print(dataset["train"][0])
+    print(dataset["train"][1])
+    print(dataset["train"][2])
+
+    dataset = dataset.remove_columns(["label"])
 
     print("Loading model...")
     model_kwargs = {
@@ -150,6 +167,42 @@ if __name__ == "__main__":
     args = parser.parse_args()
     main(args)
 
-# python train_classifier.py --model_name mistralai/Mistral-7B-Instruct-v0.2 --train_file mytrain.json --output_dir mistral_lora_out --epochs 3 --bf16 --use_lora --load_in_8bit --batch_size 1 --grad_accum_steps 16 --learning_rate 2e-4
+# python run_training.py --model_name mistralai/Mistral-7B-Instruct-v0.2 --train_file data/external/annotated_decisions.jsonl --output_dir mistral_lora_out --epochs 3 --bf16 --use_lora --load_in_8bit --batch_size 1 --grad_accum_steps 16 --learning_rate 2e-4
 
-# python run_training.py --model_name distilbert-base-uncased --train_file ./data/train/annotated_decisions.jsonl --output_dir distilbert_out --epochs 3 --batch_size 4 --learning_rate 2e-5
+# python run_training.py --model_name distilbert-base-uncased --train_file ./data/train/annotated_decisions.jsonl --output_dir distilbert_out --epochs 3 --batch_size 4 --learning_rate 2e-5 1e-5
+# mistralai/Mistral-7B-Instruct-v0.2
+# python run_training.py \
+#  --model_name mistralai/Mistral-7B-Instruct-v0.2 \
+#  --train_file data/external/annotated_decisions.jsonl \
+#  --output_dir mistral_lora_out_test \
+#  --epochs 1 \
+#  --bf16 --use_lora --load_in_8bit \
+#  --batch_size 4 --grad_accum_steps 4 \
+#  --learning_rate 1e-4
+
+# python run_training.py \
+#   --model_name mistralai/Mistral-7B-Instruct-v0.2 \
+#   --train_file data/external/annotated_decisions.jsonl \
+#   --output_dir mistral_lora_out_test \
+#   --epochs 1 \
+#   --bf16 \
+#   --use_lora \
+#   --load_in_8bit \
+#   --batch_size 1 \
+#   --grad_accum_steps 1 \
+#   --max_length 128 \
+#   --learning_rate 1e-4
+
+# python run_training.py \
+#   --model_name mistralai/Mistral-7B-Instruct-v0.2 \
+#   --train_file data/external/annotated_decisions.jsonl \
+#   --output_dir mistral_lora_out_test \
+#   --epochs 1 \
+#   --use_lora \
+#   --load_in_8bit \
+#   --batch_size 1 \
+#   --grad_accum_steps 1 \
+#   --max_length 32 \
+#   --learning_rate 1e-5
+
+#python run_training.py   --model_name mistralai/Mistral-7B-Instruct-v0.2   --train_file data/external/annotated_decisions.jsonl   --output_dir mistral_test_fp32   --epochs 1   --batch_size 1   --grad_accum_steps 1   --max_length 32   --learning_rate 1e-5
