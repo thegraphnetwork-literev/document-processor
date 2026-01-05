@@ -23,7 +23,7 @@ def main():
                     for sentence in sentences:
                         if len(sentence) < 20:
                             continue
-                        row = {"text": sentence, "label": section}
+                        row = {"text": sentence.strip(), "label": section}
                         rows.append(row)
     
     print(len(rows))
