@@ -3,3 +3,14 @@ data/raw/*
 data/processed/*
 data/external/*
 distilbert_out/
+merged_model/
+validation_file.jsonl
+outputs/
+adm_doc.txt
+annotated_decisions.jsonl
+classified_doc.json
+confusion_matrix_test.png
+lst.json
+lst.txt
+output_doc.json
+code_multiple_jobs.txt

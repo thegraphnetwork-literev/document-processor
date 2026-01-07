@@ -9,13 +9,16 @@ The trained model is expeected to classify senteces as one the following labels:
 
 ```
 python=3.11
-
+pytorch
+sentencepiece
+sklearn
+transformers
 ```
 
 ### Required in GPU server
 
 This scripts were tested in a RTX4090 GPU with 31 GB RAM and 30 GB for libraries storage and 50 Gb for training data storage.
-(used cpu from https://console.runpod.io/), the preferred interfase for used in a jupyter notebook.
+(used cpu from https://console.runpod.io/), the preferred ui is jupyter notebook.
 
 The GPU has already installed 
 
@@ -33,11 +36,12 @@ After having the correct GPU server up and running, it is better to use an pytho
 python -m venv --system-site-packages venv
 source venv/bin/activate
 ```
+
 That allow to use those already installed libraries like pytorch and cuda
 After activated the env install the additional packages
 
 ```
-pip install datasets transformers peft
+pip install datasets transformers peft sentencepiece
 ```
 
 ## Preparing the training data

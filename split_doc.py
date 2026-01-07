@@ -1,5 +1,5 @@
 import re
-
+import json
 # List of French abbreviations that should not be seen as sentence boundaries
 abbreviations = [
     r"art", r"n°", r"al", r"cf", r"ch", r"env", r"etc", r"ex", r"vs", r"p", r"pp", r"av", r"s", r"ss", r"no", r"m",
@@ -48,10 +48,26 @@ def legal_sentence_split(text):
 # EXAMPLE USAGE:
 if __name__ == "__main__":
 
-    with open('./data/external/3393444__ACJC_332_2025__chambre_civile.txt', 'r') as f:
+    MAX_LEN = 10
+    with open('./adm_doc.txt', 'r') as f:
         text = f.read()
    
     sentences = legal_sentence_split(text)
-    # Output as JSON array if needed
-    import json
-    print(json.dumps(sentences, ensure_ascii=False, indent=2))
+    #print(sentences)
+    cleaned_sentences = []
+    buffer =[]
+    for sentence in sentences:
+        if len(sentence) <= MAX_LEN:
+            buffer.append(sentence)
+        else:
+            if buffer:
+                # Prepend short strings to the large one
+                sentence = ' '.join(buffer) + " " + sentence
+                buffer = []
+            cleaned_sentences.append(sentence)
+    # handle trailing shorts if wanted:
+    if buffer:
+        cleaned_sentences.extend(buffer)
+    print(cleaned_sentences)
+    with open('lst.json', 'w') as f:
+        f.write(json.dumps(cleaned_sentences, ensure_ascii=False, indent=2))
